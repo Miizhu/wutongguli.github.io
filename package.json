@@ -1,0 +1,31 @@
+{
+  "name": "wutong-guli",
+  "version": "1.0.0",
+  "private": true,
+  "description": "梧桐故里校园社区第一版",
+  "main": "src/app.js",
+  "scripts": {
+    "dev": "node --watch src/server.js",
+    "start": "node src/server.js",
+    "init-developer": "node scripts/init-developer.js",
+    "init-admin": "node scripts/init-admin.js",
+    "seed-demo": "node scripts/seed-demo.js",
+    "clear-demo": "node scripts/clear-demo.js",
+    "export-static": "node scripts/export-static.js",
+    "test": "node --test --test-concurrency=1"
+  },
+  "dependencies": {
+    "better-sqlite3": "^12.2.0",
+    "ejs": "^3.1.10",
+    "express": "^5.1.0",
+    "express-session": "^1.18.2",
+    "helmet": "^8.1.0",
+    "multer": "^2.2.0"
+  },
+  "devDependencies": {
+    "supertest": "^7.1.4"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

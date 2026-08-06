@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <!-- 手机端必须保留 viewport，否则响应式样式不会按设备宽度显示。 -->
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <!-- 【可修改】“梧桐故里”是所有浏览器标签页共用的站点名称。 -->
+  <title><%= title %>｜梧桐故里</title>
+  <!-- 主样式和输入框补充样式；加载顺序不要互换。 -->
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/textarea.css">
+</head>
+<body>
+  <!-- 全站顶部导航；每个页面都会引用本文件。 -->
+  <header class="site-header">
+    <!-- 【可修改】文字标识。“梧”是未来正式图标的占位位置。 -->
+    <a class="brand" href="/"><span class="logo-slot" aria-hidden="true">梧</span><span>梧桐故里<small>校园成员社区</small></span></a>
+    <!-- 手机端菜单按钮，由 public/app.js 控制展开。 -->
+    <button class="nav-toggle" aria-label="展开导航">☰</button>
+    <nav>
+      <!-- 【可修改】可调整导航文字；href 是地址，不熟悉路由时不要修改。 -->
+      <a href="/">首页</a><a href="/boards">板块</a>
+      <% if(user){ %>
+        <a href="/posts/new">发帖</a>
+        <% if(['developer','admin','agent'].includes(user.role)){ %><a href="/admin">管理后台</a><% } %>
+        <span class="nav-user"><%= user.display_name %> · <%= roleLabels[user.role] %></span>
+        <form method="post" action="/logout"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="link-btn">退出</button></form>
+      <% } else { %>
+        <a class="nav-login" href="/login">成员登录</a>
+      <% } %>
+    </nav>
+  </header>
+  <main>
+    <!-- 操作成功或失败后的提示条。颜色由 style.css 的 .flash 控制。 -->
+    <% if(message){ %><div class="flash <%= message.type %>"><%= message.text %></div><% } %>

@@ -1,0 +1,36 @@
+<%- include('../partials/header') %>
+<section class="page-title compact"><h1>成员管理</h1><p>开发者拥有最高权限；管理员和代理人只能创建、管理低于自身层级的账号。校友必须挂靠官方认证成员。</p></section>
+<%- include('nav') %>
+
+<details class="form-card inline-create users-create">
+  <summary>＋ 创建成员账号</summary>
+  <form method="post" action="/admin/users">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <label>成员编号<input name="member_no" required pattern="[A-Za-z0-9_-]{2,40}"></label>
+    <label>显示姓名<input name="display_name" required maxlength="40"></label>
+    <label>初始密码<input type="password" name="password" required><small>开发者密码至少 16 个字符且字符种类不限；管理员和代理人使用 6 位数字；其他账号至少 10 位并包含字母和数字。</small></label>
+    <label>身份<select name="role" class="role-select"><% assignableRoles.forEach(role=>{ %><option value="<%= role %>"><%= roleLabels[role] %></option><% }) %></select></label>
+    <label class="alumni-parent">挂靠的官方认证成员<select name="parent_user_id"><option value="">请选择</option><% verifiedMembers.forEach(p=>{ %><option value="<%= p.id %>"><%= p.display_name %>（<%= p.member_no %>）</option><% }) %></select></label>
+    <button class="btn primary">创建账号</button>
+  </form>
+</details>
+
+<div class="table-wrap users-table-wrap"><table class="users-table">
+  <thead><tr><th>编号 / 姓名</th><th>身份 / 挂靠</th><th>状态</th><th>密码</th><th>操作</th><th>外显标签</th></tr></thead>
+  <tbody><% users.forEach(u=>{ const manageable=user.role==='developer'||roleRanks[u.role]<=roleRanks[user.role]; const canLabel=roleRanks[u.role]<roleRanks[user.role]; %><tr>
+    <td><strong><%= u.member_no %></strong><small><%= u.display_name %></small></td>
+    <td><form method="post" action="/admin/users/<%= u.id %>/role"><input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <select name="role" class="role-select" <%= u.id===user.id||!manageable?'disabled':'' %>><% Object.keys(roleLabels).filter(role=>assignableRoles.includes(role)||role===u.role).forEach(role=>{ %><option value="<%= role %>" <%= u.role===role?'selected':'' %>><%= roleLabels[role] %></option><% }) %></select>
+      <span class="alumni-parent"><select name="parent_user_id"><option value="">选择挂靠成员</option><% verifiedMembers.forEach(p=>{ %><option value="<%= p.id %>" <%= u.parent_user_id===p.id?'selected':'' %>><%= p.display_name %></option><% }) %></select></span>
+      <button <%= u.id===user.id||!manageable?'disabled':'' %>>保存</button><% if(u.parent_name){ %><small>当前挂靠：<%= u.parent_name %></small><% } %>
+    </form></td>
+    <td><span class="status <%= u.status %>"><%= u.status==='active'?'正常':'已停用' %></span></td><td><%= u.must_change_password?'待首次修改':'已设置' %></td>
+    <td class="actions"><% if(u.id!==user.id&&manageable){ %>
+      <form method="post" action="/admin/users/<%= u.id %>/status"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button><%= u.status==='active'?'停用':'恢复' %></button></form>
+      <form method="post" action="/admin/users/<%= u.id %>/reset-password"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="password" name="password" required placeholder="新初始密码"><button>重置</button></form>
+    <% } else { %><small><%= u.id===user.id?'当前账号':'无权管理' %></small><% } %></td>
+    <td><% if(canLabel){ %><form method="post" action="/admin/users/<%= u.id %>/label"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input name="display_label" value="<%= u.display_label || '' %>" maxlength="20" placeholder="<%= roleLabels[u.role] %>"><button>保存标签</button></form><% } else { %><span class="role-tag role-<%= u.role %>"><%= u.display_label || roleLabels[u.role] %></span><% } %></td>
+  </tr><% }) %></tbody>
+</table></div>
+<script>document.querySelectorAll('form').forEach(form=>{const role=form.querySelector('.role-select'),parent=form.querySelector('.alumni-parent');if(!role||!parent)return;const sync=()=>parent.hidden=role.value!=='alumni';role.addEventListener('change',sync);sync();});</script>
+<%- include('../partials/footer') %>

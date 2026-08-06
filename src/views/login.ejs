@@ -1,0 +1,19 @@
+<%# 登录页分为左侧欢迎区和右侧表单；手机端 CSS 会隐藏左侧欢迎区。 %>
+<%- include('partials/header') %>
+<section class="auth-wrap">
+  <%# 【可修改】电脑端欢迎文案。 %>
+  <div class="auth-note"><span class="logo-large">梧</span><h1>欢迎回到<br>梧桐故里</h1><p>使用管理员分配的学号或成员编号登录。本站暂不开放公开注册。</p></div>
+
+  <%# 登录表单。action 对应服务器 POST /login，字段 name 不可随意修改。 %>
+  <form class="form-card" method="post" action="/login">
+    <%# CSRF 隐藏字段用于安全校验，所有写表单都必须保留。 %>
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <span class="eyebrow">MEMBER LOGIN</span><h2>成员登录</h2>
+    <label>学号 / 成员编号<input name="member_no" required maxlength="40" autocomplete="username" placeholder="请输入成员编号"></label>
+    <label>密码<input type="password" name="password" required autocomplete="current-password" placeholder="请输入密码"></label>
+    <button class="btn primary full">登录</button>
+    <%# 【可修改】表单底部帮助文字。 %>
+    <p class="form-hint">忘记密码或账号被停用？请联系管理员处理。</p>
+  </form>
+</section>
+<%- include('partials/footer') %>

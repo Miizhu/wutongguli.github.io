@@ -1,0 +1,24 @@
+<%# 1. 引入所有页面共用的顶部导航。 %>
+<%- include('partials/header') %>
+
+<%# 2. 页面标题区。【可修改】中文标题和说明文字。 %>
+<section class="page-title">
+  <span class="eyebrow">EXPLORE</span>
+  <h1>社区板块</h1>
+  <p>选择一个板块，看看大家最近在关心什么。</p>
+</section>
+
+<%# 3. boards.forEach 会为数据库中的每个启用板块重复生成一张卡片。 %>
+<div class="board-grid wide">
+  <% boards.forEach((b,i)=>{ %>
+    <%# b.slug 用于链接；b.name、description 和 post_count 来自数据库。 %>
+    <a class="board-card tone-<%= i%3 %>" href="/boards/<%= b.slug %>">
+      <% if(user&&b.unread_count>0){ %><span class="unread-badge">有 <%= b.unread_count %> 条未读</span><% } %>
+      <span class="board-icon"><%= ['告','谈','光'][i%3] %></span>
+      <div><h2><%= b.name %></h2><p><%= b.description %></p><small><%= b.post_count %> 篇内容　→</small></div>
+    </a>
+  <% }) %>
+</div>
+
+<%# 4. 引入共用页脚。 %>
+<%- include('partials/footer') %>

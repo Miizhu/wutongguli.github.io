@@ -1,0 +1,68 @@
+<%# 帖子详情页：正文和公开评论任何人可读，互动按钮只对登录成员显示。 %>
+<%- include('partials/header') %>
+
+<article class="post-detail <%= post.board_slug==='alumni'?'alumni-post-detail':'' %>">
+  <%# 1. 返回链接、板块标签和帖子标题。post 数据由服务器查询。 %>
+  <a class="back" href="/boards/<%= post.board_slug %>">← 返回<%= post.board_name %></a>
+  <span class="pill"><%= post.board_name %></span>
+  <h1><%= post.title %></h1>
+  <% if(post.subtitle){ %><div class="post-subtitle"><em>————<%= post.subtitle %></em></div><% } %>
+
+  <%# 2. 作者头像使用姓名首字占位；formatTime 把数据库时间转为中文时间。 %>
+  <% if(post.board_slug!=='alumni'){ %><div class="meta"><span class="avatar"><%= post.author_name.slice(0,1) %></span><span><strong><%= post.author_name %></strong><small>发布于 <%= formatTime(post.created_at) %><% if(post.updated_at!==post.created_at){ %> · 已编辑<% } %></small></span></div><% } %>
+
+  <%# 3. 正文使用转义输出，防止用户正文被当作 HTML 脚本执行。 %>
+  <% if(post.description){ %><div class="post-description"><%= post.description %></div><% } %>
+  <div class="post-body"><%= post.body %></div>
+  <% if(post.board_slug==='alumni'){ %><div class="alumni-author-meta">发布者：<strong><%= post.author_name %></strong> · <%= formatTime(post.created_at) %><% if(post.updated_at!==post.created_at){ %> · 已编辑<% } %></div><% } %>
+
+  <%# 4. 图片功能预留区；ENABLE_POST_IMAGES=false 且没有图片时不会显示。 %>
+  <% if(images.length){ %>
+    <div class="post-images image-grid">
+      <% images.forEach((item,index)=>{ %><a href="/uploads/<%= item.filename %>" target="_blank" rel="noopener"><img src="/uploads/<%= item.filename %>" alt="<%= post.title %>的图片 <%= index+1 %>" loading="lazy"></a><% }) %>
+    </div>
+  <% } %>
+
+  <%# 5. 操作按钮：登录后可点赞；管理员或帖子所有者按规则获得编辑、删除按钮。 %>
+  <div class="post-actions">
+    <% if(user){ %>
+      <form method="post" action="/posts/<%= post.id %>/like"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn <%= liked?'primary':'ghost' %>"><%= liked?'♥ 已点赞':'♡ 点赞' %> <%= post.like_count %></button></form>
+    <% if(['developer','admin','agent'].includes(user.role)||(user.id===post.author_id&&post.board_slug==='discussion')){ %>
+        <a class="btn ghost" href="/posts/<%= post.id %>/edit">编辑</a>
+        <%# 【可修改】data-confirm 是删除确认框的提示文字。 %>
+        <form method="post" action="/posts/<%= post.id %>/delete" data-confirm="确定删除这篇帖子及其评论和图片吗？"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn danger">删除</button></form>
+      <% } %>
+    <% } else { %>
+      <a class="btn ghost" href="/login">登录后点赞与评论</a>
+    <% } %>
+  </div>
+</article>
+
+<%# 6. 评论区。comments 只包含服务器允许公开展示的评论。 %>
+<section class="comments" id="comments">
+  <h2>评论 <span><%= comments.length %></span></h2>
+
+  <%# 登录成员才显示评论输入表单；公告板块额外提示需要审核。 %>
+  <% if(user){ %>
+    <form class="comment-form" method="post" action="/posts/<%= post.id %>/comments">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <textarea name="body" maxlength="2000" required placeholder="友善交流，写下你的想法……"></textarea>
+      <% if(post.board_slug==='announcements'){ %><small class="review-note">公告评论提交后，需经管理员审核通过才会公开显示。</small><% } %>
+      <button class="btn primary">发表评论</button>
+    </form>
+  <% } %>
+
+  <%# 没有公开评论时显示空状态，否则按时间正序逐条输出。 %>
+  <div>
+    <% if(!comments.length){ %><div class="empty">还没有公开评论。</div><% } %>
+    <% comments.forEach(c=>{ %>
+      <div class="comment">
+        <span class="avatar"><%= c.author_name.slice(0,1) %></span>
+        <div><p><strong><%= c.author_name %></strong><span class="role-tag role-<%= c.author_role %>"><%= c.author_label || roleLabels[c.author_role] %></span><small><%= formatTime(c.created_at) %></small></p><div class="comment-body"><%= c.body %></div></div>
+        <%# 评论作者和管理员会看到删除按钮，服务器仍会再次检查权限。 %>
+        <% if(user&&(['developer','admin','agent'].includes(user.role)||user.id===c.author_id)){ %><form method="post" action="/comments/<%= c.id %>/delete" data-confirm="确定删除这条评论吗？"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="text-danger">删除</button></form><% } %>
+      </div>
+    <% }) %>
+  </div>
+</section>
+<%- include('partials/footer') %>

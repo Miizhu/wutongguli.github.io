@@ -1,0 +1,7 @@
+node_modules/
+data/*.db
+data/*.db-*
+data/uploads/
+.env
+coverage/
+npm-debug.log*

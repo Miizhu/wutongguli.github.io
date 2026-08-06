@@ -1,0 +1,19 @@
+<%# 管理后台首页：展示总体数量和三个管理入口。 %>
+<%- include('../partials/header') %>
+
+<%# 1. 后台页面标题。【可修改】说明文字。 %>
+<section class="page-title compact"><span class="eyebrow">ADMIN</span><h1>管理后台</h1><p>管理社区成员、内容与板块配置。</p></section>
+
+<%# 2. 引入后台共用导航。 %>
+<%- include('nav') %>
+
+<%# 3. stats 数据由服务器统计，分别是成员、帖子和评论总数。 %>
+<div class="stats"><div><span><%= stats.users %></span>成员账号</div><div><span><%= stats.posts %></span>帖子</div><div><span><%= stats.comments %></span>评论</div></div>
+
+<%# 4. 【可修改】快捷入口标题和说明；href 对应实际后台地址。 %>
+<section class="admin-links">
+  <a href="/admin/users"><b>成员管理</b><span>创建、停用、恢复、重置账号与调整角色 →</span></a>
+  <a href="/admin/content"><b>内容管理</b><span>查看并管理全部帖子和评论 →</span></a>
+  <a href="/admin/boards"><b>板块管理</b><span>维护板块名称、说明、排序与状态 →</span></a>
+</section>
+<%- include('../partials/footer') %>

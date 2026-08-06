@@ -1,0 +1,75 @@
+
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <!-- 手机端必须保留 viewport，否则响应式样式不会按设备宽度显示。 -->
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <!-- 【可修改】“梧桐故里”是所有浏览器标签页共用的站点名称。 -->
+  <title>板块列表｜梧桐故里</title>
+  <!-- 主样式和输入框补充样式；加载顺序不要互换。 -->
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/textarea.css">
+</head>
+<body>
+  <!-- 全站顶部导航；每个页面都会引用本文件。 -->
+  <header class="site-header">
+    <!-- 【可修改】文字标识。“梧”是未来正式图标的占位位置。 -->
+    <a class="brand" href="/"><span class="logo-slot" aria-hidden="true">梧</span><span>梧桐故里<small>校园成员社区</small></span></a>
+    <!-- 手机端菜单按钮，由 public/app.js 控制展开。 -->
+    <button class="nav-toggle" aria-label="展开导航">☰</button>
+    <nav>
+      <!-- 【可修改】可调整导航文字；href 是地址，不熟悉路由时不要修改。 -->
+      <a href="/">首页</a><a href="/boards">板块</a>
+      
+        <a class="nav-login" href="/deployment.html">动态功能说明</a>
+      
+    </nav>
+  </header>
+  <main><div class="static-notice">当前为 GitHub Pages 只读演示站：可浏览现有内容，登录、发帖、评论、点赞与管理功能将在接入免费动态后端后开放。 <a href="/deployment.html">查看部署说明</a></div>
+    <!-- 操作成功或失败后的提示条。颜色由 style.css 的 .flash 控制。 -->
+    
+
+
+
+<section class="page-title">
+  <span class="eyebrow">EXPLORE</span>
+  <h1>社区板块</h1>
+  <p>选择一个板块，看看大家最近在关心什么。</p>
+</section>
+
+
+<div class="board-grid wide">
+  
+    
+    <a class="board-card tone-0" href="/boards/announcements">
+      
+      <span class="board-icon">告</span>
+      <div><h2>公告通知</h2><p>校园与社区的重要消息</p><small>3 篇内容　→</small></div>
+    </a>
+  
+    
+    <a class="board-card tone-1" href="/boards/discussion">
+      
+      <span class="board-icon">谈</span>
+      <div><h2>讨论</h2><p>成员交流、经验分享与互助</p><small>11 篇内容　→</small></div>
+    </a>
+  
+    
+    <a class="board-card tone-2" href="/boards/alumni">
+      
+      <span class="board-icon">光</span>
+      <div><h2>前辈风采展示</h2><p>记录优秀前辈的故事与风采</p><small>10 篇内容　→</small></div>
+    </a>
+  
+</div>
+
+
+  </main>
+  <!-- 【可修改】全站页脚文案；背景和间距在 style.css 的 footer 区域修改。 -->
+  <footer><div><strong>梧桐故里</strong><p>一方校园记忆，一处温暖相逢。</p></div><span>第一版 · 成员内部交流平台</span></footer>
+  <!-- 前端交互脚本：手机菜单和删除确认。 -->
+  <script src="/app.js"></script>
+</body>
+</html>
+

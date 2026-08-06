@@ -1,0 +1,51 @@
+/* 正文和评论输入框尺寸限制。 */
+/* 【可修改】max-height 控制最多能拉多高；resize: vertical 表示只能上下拉动。 */
+.form-card textarea,
+.comment-form textarea {
+  width: 100%;
+  max-width: 100%;
+  min-height: 100px;
+  max-height: 60vh;
+  overflow: auto;
+  resize: vertical;
+}
+
+/* 【可修改】发帖正文框的初始高度。 */
+.wide-form textarea {
+  min-height: 280px;
+}
+
+/* 公告评论需要审核时显示的紫色说明。 */
+.review-note {
+  display: block;
+  margin: 8px 0 12px;
+  color: #69419a;
+}
+
+/* 图片功能预留样式；功能关闭时不会显示。 */
+.image-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+}
+
+.post-images { margin: 24px 0; }
+.image-grid img {
+  display: block;
+  width: 100%;
+  height: 220px;
+  object-fit: cover;
+  border-radius: 10px;
+  border: 1px solid #e8deed;
+  background: #f4edf9;
+}
+.image-tile { position: relative; }
+.image-tile button { margin-top: 6px; }
+
+/* 【可修改：手机输入框】屏幕小于 760px 时缩小正文框。 */
+@media (max-width: 760px) {
+  .wide-form textarea {
+    min-height: 220px;
+    max-height: 50vh;
+  }
+}

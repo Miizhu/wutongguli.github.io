@@ -1,0 +1,49 @@
+<%# 首页模板：从上到下是首屏、板块区和最近更新。 %>
+<%- include('partials/header') %>
+
+<%# 1. 首屏左侧。【可修改】欢迎标题、介绍文字和按钮文字。 %>
+<section class="hero">
+  <div>
+    <span class="eyebrow">WELCOME HOME</span>
+    <h1>在梧桐树下，<br><em>遇见熟悉的人。</em></h1>
+    <p>这里收藏校园消息、同窗讨论与前辈故事。公开内容人人可读，登录成员可参与交流。</p>
+    <div class="hero-actions">
+      <a class="btn primary" href="/boards">浏览全部板块</a>
+      <%# 未登录时才显示登录按钮。 %>
+      <% if(!user){ %><a class="btn ghost" href="/login">成员登录</a><% } %>
+    </div>
+  </div>
+
+  <%# 2. 首屏右侧寄语卡片；手机端为了节省空间会隐藏。 %>
+  <div class="hero-card"><span class="leaf">◆</span><p>“愿每一次回来，<br>都有新故事可以分享。”</p><small>梧桐故里社区寄语</small></div>
+</section>
+
+<%# 3. 社区板块区。boards.forEach 为每个板块生成一张卡片。 %>
+<section class="section">
+  <div class="section-head"><div><span class="eyebrow">COMMUNITY</span><h2>社区板块</h2></div><a href="/boards">查看全部 →</a></div>
+  <div class="board-grid">
+    <% boards.forEach((b,i)=>{ %>
+      <%# i%3 让三张卡片循环使用三种色调；b 中的数据来自数据库。 %>
+      <a class="board-card tone-<%= i%3 %>" href="/boards/<%= b.slug %>">
+        <% if(user&&b.unread_count>0){ %><span class="unread-badge">有 <%= b.unread_count %> 条未读</span><% } %>
+        <span class="board-icon"><%= ['告','谈','光'][i%3] %></span>
+        <div><h3><%= b.name %></h3><p><%= b.description %></p><small><%= b.post_count %> 篇内容</small></div>
+      </a>
+    <% }) %>
+  </div>
+</section>
+
+<%# 4. 最近更新区，最多显示服务器查询出的 8 篇帖子。 %>
+<section class="section">
+  <div class="section-head"><div><span class="eyebrow">LATEST</span><h2>最近更新</h2></div></div>
+  <div class="post-list">
+    <% if(!posts.length){ %><div class="empty">还没有内容，管理员可先添加演示数据。</div><% } %>
+    <% posts.forEach(p=>{ %>
+      <a class="post-row" href="/posts/<%= p.id %>">
+        <div><span class="pill"><%= p.board_name %></span><h3><%= p.title %></h3><p><%= p.author_name %> · <%= formatTime(p.created_at) %></p></div>
+        <span class="counts">♡ <%= p.like_count %>　评论 <%= p.comment_count %></span>
+      </a>
+    <% }) %>
+  </div>
+</section>
+<%- include('partials/footer') %>

@@ -1,0 +1,9 @@
+<%# 通用错误页：title 和 message 由服务器根据具体错误传入。 %>
+<%- include('partials/header') %>
+<section class="error-page">
+  <%# 【可修改】“梧”是装饰性占位标识。 %>
+  <span>梧</span>
+  <h1><%= title %></h1><p><%= message %></p>
+  <a class="btn primary" href="/">返回首页</a>
+</section>
+<%- include('partials/footer') %>

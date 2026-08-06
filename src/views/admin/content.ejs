@@ -1,0 +1,36 @@
+<%# 内容管理页：上表管理帖子，下表审核和管理评论。 %>
+<%- include('../partials/header') %>
+<section class="page-title compact"><h1>内容管理</h1><p>管理员可以编辑或删除所有帖子，审核公告评论，并删除任意评论。</p></section>
+<%- include('nav') %>
+
+<%# 1. 帖子表格。thead 是固定表头，tbody 由 posts 循环生成。 %>
+<h2 class="admin-heading">全部帖子</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>标题</th><th>板块</th><th>作者</th><th>状态</th><th>时间</th><th>操作</th></tr></thead>
+  <tbody>
+    <% posts.forEach(p=>{ %><tr>
+      <td><a href="/posts/<%= p.id %>"><%= p.title %></a><% if(p.is_demo){ %><span class="demo">演示</span><% } %></td>
+      <td><%= p.board_name %></td><td><%= p.author_name %></td><td><%= p.status==='pending'?'待审核':'已公开' %></td><td><%= formatTime(p.created_at) %></td>
+      <td class="actions"><% if(p.status==='pending'){ %><form method="post" action="/admin/posts/<%= p.id %>/approve"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button>通过</button></form><% } %><a href="/posts/<%= p.id %>/edit">编辑</a><form method="post" action="/posts/<%= p.id %>/delete" data-confirm="确定删除吗？"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="text-danger">删除</button></form></td>
+    </tr><% }) %>
+  </tbody>
+</table></div>
+
+<%# 2. 评论表格。服务器最多查询最近 100 条，避免页面无限增长。 %>
+<h2 class="admin-heading">评论审核与管理（最多 100 条）</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>评论</th><th>帖子</th><th>作者</th><th>状态</th><th>操作</th></tr></thead>
+  <tbody>
+    <% comments.forEach(c=>{ %><tr>
+      <td><%= c.body %></td><td><a href="/posts/<%= c.post_id %>#comments"><%= c.post_title %></a></td><td><%= c.author_name %></td>
+      <%# pending 显示待审核状态；published 显示已公开。 %>
+      <td><span class="status <%= c.status==='pending'?'disabled':'' %>"><%= c.status==='pending'?'待审核':'已公开' %></span></td>
+      <td class="actions">
+        <%# 只有待审核评论显示“通过”按钮。 %>
+        <% if(c.status==='pending'){ %><form method="post" action="/admin/comments/<%= c.id %>/approve"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button>通过</button></form><% } %>
+        <form method="post" action="/comments/<%= c.id %>/delete" data-confirm="确定删除吗？"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="text-danger">删除</button></form>
+      </td>
+    </tr><% }) %>
+  </tbody>
+</table></div>
+<%- include('../partials/footer') %>

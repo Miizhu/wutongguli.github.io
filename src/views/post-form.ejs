@@ -1,0 +1,29 @@
+<%# 发帖/编辑共用页面。【可修改】placeholder、图片说明和按钮文字；字段 name 不可随意修改。 %>
+<%- include('partials/header') %>
+<section class="narrow wide-form">
+  <form class="form-card" method="post" <% if(postImagesEnabled){ %>enctype="multipart/form-data"<% } %> action="<%= post ? '/posts/'+post.id+'/edit' : '/posts' %>">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <span class="eyebrow">SHARE</span>
+    <h1><%= post ? '编辑帖子' : '发布帖子' %></h1>
+    <label>板块
+      <select name="board_id" required><% boards.forEach(b=>{ %><option value="<%= b.id %>" <%= post&&post.board_id===b.id?'selected':'' %>><%= b.name %></option><% }) %></select>
+    </label>
+    <label>标题<input name="title" required minlength="2" maxlength="120" value="<%= post?post.title:'' %>" placeholder="清晰地概括内容"></label>
+    <label>副标题（可选）<input name="subtitle" maxlength="120" value="<%= post?post.subtitle:'' %>" placeholder="显示在主标题下方"></label>
+    <label>描述（可选）<textarea name="description" maxlength="500" rows="4" placeholder="补充介绍这篇帖子的背景或概要"><%= post?post.description:'' %></textarea></label>
+    <label>正文<textarea name="body" required minlength="2" maxlength="10000" rows="12" placeholder="写下你想分享的内容……"><%= post?post.body:'' %></textarea></label>
+    <% if(postImagesEnabled){ %>
+      <label>帖子图片
+        <input type="file" name="images" accept="image/jpeg,image/png,image/webp,image/gif" multiple>
+        <small>最多 6 张，每张不超过 5MB；支持 JPEG、PNG、WebP 和 GIF。</small>
+      </label>
+      <% if(images.length){ %>
+        <div class="edit-images"><h3>已有图片</h3><div class="image-grid">
+          <% images.forEach(item=>{ %><div class="image-tile"><img src="/uploads/<%= item.filename %>" alt="帖子已有图片"><button class="text-danger" type="submit" formaction="/posts/<%= post.id %>/images/<%= item.id %>/delete" formmethod="post" formnovalidate>删除这张</button></div><% }) %>
+        </div></div>
+      <% } %>
+    <% } %>
+    <div class="form-actions"><button class="btn primary"><%= post?'保存修改':'确认发布' %></button><a class="btn ghost" href="<%= post?'/posts/'+post.id:'/boards' %>">取消</a></div>
+  </form>
+</section>
+<%- include('partials/footer') %>

@@ -1,0 +1,23 @@
+<%# 单个板块页：board 是当前板块，posts 是该板块的帖子数组。 %>
+<%- include('partials/header') %>
+
+<%# 1. 板块标题和返回链接。显示内容由后台板块设置决定。 %>
+<section class="page-title compact board-page-title <%= board.slug==='announcements'?'announcement-title':board.slug==='alumni'?'alumni-title':'' %>">
+  <a class="back" href="/boards">← 所有板块</a>
+  <h1><%= board.name %></h1><p><%= board.description %></p>
+  <%# 2. 权限判断：管理员可在任何板块发帖，普通成员只能在讨论板块发帖。 %>
+  <% if(canPostToBoard){ %><a class="btn primary" href="/posts/new">发布新帖</a><% } %>
+</section>
+
+<%# 3. 帖子列表；没有帖子时显示空状态。 %>
+<div class="post-list <%= board.slug==='discussion'?'masonry':board.slug==='alumni'?'fixed-grid':board.slug==='announcements'?'announcement-list':'' %>">
+  <% if(!posts.length){ %><div class="empty">这个板块还没有帖子。</div><% } %>
+  <% posts.forEach(p=>{ %>
+    <% const lengthLevel=p.body.length<=100?'short':p.body.length<=500?'medium':p.body.length<=1000?'long':'xlong'; %>
+    <a class="post-row <%= board.slug==='discussion'?`post-card length-${lengthLevel}`:board.slug==='alumni'?'fixed-card':'' %>" href="/posts/<%= p.id %>">
+      <div><h3><%= p.title %><% if(board.slug==='announcements'&&user&&p.unread){ %><span class="post-unread-badge">未读</span><% } %></h3><% if(board.slug==='discussion'){ %><% if(p.subtitle){ %><div class="post-card-subtitle"><em>————<%= p.subtitle %></em></div><% } %><% if(p.description){ %><div class="post-card-description"><%= p.description %></div><% } %><div class="post-card-excerpt"><%= p.body %></div><% } else if(board.slug==='alumni'){ %><% if(p.subtitle){ %><div class="fixed-card-subtitle"><em>————<%= p.subtitle %></em></div><% } %><% if(p.description){ %><div class="fixed-card-description"><%= p.description %></div><% } %><div class="fixed-card-excerpt"><%= p.body %></div><% } %><p><%= p.author_name %> · <%= formatTime(p.created_at) %></p></div>
+      <span class="counts">♡ <%= p.like_count %>　评论 <%= p.comment_count %></span>
+    </a>
+  <% }) %>
+</div>
+<%- include('partials/footer') %>
